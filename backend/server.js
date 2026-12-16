@@ -2,7 +2,9 @@ const express = require("express");
 const mqtt = require("mqtt");
 const cors = require("cors");
 const mongoose = require("mongoose");
-
+require("dotenv").config();
+const adminRoutes = require("./src/routes/adminRoutes");
+const authRoutes = require("./src/routes/authRoutes");
 const Measurement = require("./models/Measurement");
 const Settings = require("./models/Settings");
 
@@ -35,6 +37,8 @@ let lastAutomaticCommand = null;
 app.use(cors());
 app.use(express.json());
 
+app.use("/api/auth", authRoutes);
+app.use("/api/admin", adminRoutes);
 // ==================== MONGODB ====================
 
 mongoose
