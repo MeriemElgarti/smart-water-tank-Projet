@@ -1,0 +1,173 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.dashboard {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 240px;
+  background: #0f2747;
+  color: white;
+  padding: 30px 20px;
+}
+
+.sidebar h2 {
+  margin-bottom: 45px;
+  font-size: 22px;
+}
+
+.sidebar p {
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.sidebar p.active,
+.sidebar p:hover {
+  background: #1e40af;
+  color: white;
+}
+
+.main-content {
+  flex: 1;
+  padding: 35px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 35px;
+}
+
+header h1 {
+  font-size: 27px;
+  margin-bottom: 10px;
+}
+
+header p {
+  color: #64748b;
+}
+
+.online {
+  color: #16a34a;
+  background: #dcfce7;
+  padding: 10px 16px;
+  border-radius: 20px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  margin-bottom: 30px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px #0000000d;
+}
+
+.card h3 {
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+.card h1 {
+  font-size: 32px;
+  color: #2563eb;
+  margin-bottom: 10px;
+}
+
+.card p {
+  color: #94a3b8;
+}
+
+.control,
+.level {
+  background: white;
+  padding: 28px;
+  border-radius: 14px;
+  margin-bottom: 25px;
+  box-shadow: 0 3px 12px #0000000d;
+}
+
+.control h2,
+.level h2 {
+  margin-bottom: 12px;
+}
+
+.control p {
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+button {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  margin-right: 12px;
+  cursor: pointer;
+  color: white;
+  background: #2563eb;
+  font-size: 15px;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+button:last-child {
+  background: #dc2626;
+}
+
+.progress {
+  width: 100%;
+  height: 20px;
+  background: #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 20px 0 12px;
+}
+
+.progress div {
+  height: 100%;
+  background: #0ea5e9;
+  border-radius: 20px;
+  transition: width 0.4s;
+}
+
+@media (max-width: 800px) {
+  .sidebar {
+    width: 170px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .main-content {
+    padding: 20px;
+  }
+
+  header {
+    align-items: flex-start;
+    gap: 15px;
+    flex-direction: column;
+  }
+}
