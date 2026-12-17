@@ -5,8 +5,8 @@ const mongoose = require("mongoose");
 require("dotenv").config();
 const adminRoutes = require("./src/routes/adminRoutes");
 const authRoutes = require("./src/routes/authRoutes");
-const Measurement = require("./models/Measurement");
-const Settings = require("./models/Settings");
+const Measurement = require("./src/models/Measurement");
+const Settings = require("./src/models/Settings");
 
 const app = express();
 

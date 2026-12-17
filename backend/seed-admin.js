@@ -1,4 +1,4 @@
-require("dotenv").config();
+require("dotenv").config({ path: __dirname + "/.env" });
 
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
@@ -10,31 +10,31 @@ const createAdmin = async () => {
       process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/smart_water_tank"
     );
 
+    const name = process.env.ADMIN_NAME;
     const email = process.env.ADMIN_EMAIL;
     const password = process.env.ADMIN_PASSWORD;
 
-    if (!email || !password) {
-      throw new Error("ADMIN_EMAIL ou ADMIN_PASSWORD manquant.");
+    if (!name || !email || !password) {
+      throw new Error("ADMIN_NAME, ADMIN_EMAIL ou ADMIN_PASSWORD manquant.");
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    const existingAdmin = await User.findOne({
-      email: email.toLowerCase()
-    });
+    const existingAdmin = await User.findOne({ role: "admin" });
 
     if (existingAdmin) {
-  existingAdmin.role = "admin";
-  existingAdmin.password = hashedPassword;
-  await existingAdmin.save();
+      existingAdmin.name = name;
+      existingAdmin.email = email.toLowerCase();
+      existingAdmin.password = hashedPassword;
+      existingAdmin.role = "admin";
 
-  console.log("Compte Admin mis a jour.");
+      await existingAdmin.save();
 
-      console.log("Compte Admin deja existant : role mis a jour.");
+      console.log("Compte Admin mis a jour !");
     } else {
       await User.create({
-        name: "Administrator",
-        email,
+        name,
+        email: email.toLowerCase(),
         password: hashedPassword,
         role: "admin"
       });
