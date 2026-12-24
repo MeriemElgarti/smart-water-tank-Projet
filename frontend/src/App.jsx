@@ -219,7 +219,19 @@ function App() {
   const [authToken, setAuthToken] = useState(
     () => localStorage.getItem("aquaToken") || ""
   );
+  // ADMINISTRATION
+const [users, setUsers] = useState([]);
+const [usersLoading, setUsersLoading] = useState(false);
+const [usersError, setUsersError] = useState("");
+const [usersMessage, setUsersMessage] = useState("");
 
+const [showUserForm, setShowUserForm] = useState(false);
+const [editingUser, setEditingUser] = useState(null);
+
+const [userName, setUserName] = useState("");
+const [userEmail, setUserEmail] = useState("");
+const [userPassword, setUserPassword] = useState("");
+const [userRole, setUserRole] = useState("user");
   const [authView, setAuthView] = useState("login");
   const [authName, setAuthName] = useState("");
   const [authEmail, setAuthEmail] = useState("");
@@ -380,8 +392,9 @@ function App() {
 
     const getTelemetry = async () => {
       try {
-        const response = await fetch(`${API_URL}/api/telemetry`);
-
+        const response = await fetch(`${API_URL}/api/telemetry`, {
+        headers: authHeaders
+        });
         if (!response.ok) {
           throw new Error("Erreur API");
         }
@@ -414,9 +427,9 @@ function App() {
 
     const getDeviceStatus = async () => {
       try {
-        const response = await fetch(
-          `${API_URL}/api/device-status`
-        );
+       const response = await fetch(`${API_URL}/api/device-status`, {
+  headers: authHeaders
+});
 
         if (!response.ok) {
           throw new Error("Erreur API");
@@ -487,7 +500,12 @@ function App() {
 
     return () => clearInterval(interval);
   }, [authToken]);
-
+// LOAD USERS WHEN ADMIN OPENS ADMINISTRATION
+useEffect(() => {
+  if (page === "administration" && isAdmin && authToken) {
+    fetchUsers();
+  }
+}, [page, isAdmin, authToken]);
   // SAVE SETTINGS
   const saveSettings = async () => {
     setSettingsMessage("");
@@ -617,11 +635,12 @@ function App() {
   }
 
   const pageTitles = {
-    dashboard: "Dashboard",
-    history: "Measurement History",
-    monitoring: "Live Monitoring",
-    settings: "System Settings"
-  };
+  dashboard: "Dashboard",
+  history: "Measurement History",
+  monitoring: "Live Monitoring",
+  settings: "System Settings",
+  administration: "Administration"
+};
 
   // PAGE LOGIN / REGISTER
   if (!authUser || !authToken) {
@@ -868,7 +887,132 @@ function App() {
       </div>
     );
   }
+const fetchUsers = async () => {
+  try {
+    setUsersLoading(true);
+    setUsersError("");
 
+    const response = await fetch(
+      "http://localhost:3000/api/admin/users",
+      {
+        headers: {
+          Authorization: `Bearer ${authToken}`
+        }
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Erreur de chargement");
+    }
+
+    setUsers(result.users || []);
+
+  } catch (error) {
+    setUsersError(error.message);
+  } finally {
+    setUsersLoading(false);
+  }
+};
+// CREATE OR UPDATE USER
+const handleSaveUser = async (e) => {
+  e.preventDefault();
+
+  try {
+    setUsersMessage("");
+    setUsersError("");
+
+    const isEditing = Boolean(editingUser);
+
+    const url = isEditing
+      ? `${API_URL}/api/admin/users/${editingUser._id}`
+      : `${API_URL}/api/admin/users`;
+
+    const body = {
+      name: userName,
+      email: userEmail,
+      role: userRole
+    };
+
+    if (!isEditing) {
+      body.password = userPassword;
+    }
+
+    const response = await fetch(url, {
+      method: isEditing ? "PUT" : "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${authToken}`
+      },
+      body: JSON.stringify(body)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Erreur");
+    }
+
+    setUsersMessage(result.message);
+    setShowUserForm(false);
+    setEditingUser(null);
+
+    setUserName("");
+    setUserEmail("");
+    setUserPassword("");
+    setUserRole("user");
+
+    await fetchUsers();
+
+  } catch (error) {
+    setUsersError(error.message);
+  }
+};
+
+// DELETE USER
+const handleDeleteUser = async (id) => {
+  if (!window.confirm("Voulez-vous vraiment supprimer cet utilisateur ?")) {
+    return;
+  }
+
+  try {
+    setUsersError("");
+    setUsersMessage("");
+
+    const response = await fetch(
+      `${API_URL}/api/admin/users/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${authToken}`
+        }
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Erreur");
+    }
+
+    setUsersMessage(result.message);
+    await fetchUsers();
+
+  } catch (error) {
+    setUsersError(error.message);
+  }
+};
+
+// OPEN EDIT FORM
+const openEditUser = (user) => {
+  setEditingUser(user);
+  setUserName(user.name);
+  setUserEmail(user.email);
+  setUserRole(user.role);
+  setUserPassword("");
+  setShowUserForm(true);
+};
   // DASHBOARD PRINCIPAL
   return (
     <div className="dashboard">
@@ -900,7 +1044,16 @@ function App() {
           >
             <span>◷</span> History
           </div>
-
+          {isAdmin && (
+  <div
+    className={`nav-item ${
+      page === "administration" ? "active" : ""
+    }`}
+    onClick={() => setPage("administration")}
+  >
+    <span>⚙</span> Administration
+  </div>
+)}
           <div
             className={`nav-item ${page === "monitoring" ? "active" : ""}`}
             onClick={() => setPage("monitoring")}
@@ -1338,7 +1491,130 @@ function App() {
             </section>
           </>
         )}
+        {/* ADMINISTRATION */}
+{page === "administration" && isAdmin && (
+  <section className="settings-panel">
+    <div className="panel-heading">
+      <h2>User Administration</h2>
 
+      <button
+        className="save-button"
+        onClick={() => {
+          setEditingUser(null);
+          setUserName("");
+          setUserEmail("");
+          setUserPassword("");
+          setUserRole("user");
+          setShowUserForm(true);
+        }}
+      >
+        + Add User
+      </button>
+    </div>
+
+    <p className="muted">
+      Manage users and their access to AquaSmart.
+    </p>
+
+    {usersLoading && <p>Loading users...</p>}
+
+    {usersError && (
+      <p className="feedback">{usersError}</p>
+    )}
+
+    {usersMessage && (
+      <p className="feedback">{usersMessage}</p>
+    )}
+
+    {showUserForm && (
+      <form onSubmit={handleSaveUser} className="settings-panel">
+        <h3>{editingUser ? "Edit User" : "Create User"}</h3>
+
+        <label>
+          Name
+          <input
+            value={userName}
+            onChange={(e) => setUserName(e.target.value)}
+            required
+          />
+        </label>
+
+        <label>
+          Email
+          <input
+            type="email"
+            value={userEmail}
+            onChange={(e) => setUserEmail(e.target.value)}
+            required
+          />
+        </label>
+
+        {!editingUser && (
+          <label>
+            Password
+            <input
+              type="password"
+              value={userPassword}
+              onChange={(e) => setUserPassword(e.target.value)}
+              minLength={8}
+              required
+            />
+          </label>
+        )}
+
+        <label>
+          Role
+          <select
+            value={userRole}
+            onChange={(e) => setUserRole(e.target.value)}
+          >
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+        </label>
+
+        <button type="submit" className="save-button">
+          {editingUser ? "Save Changes" : "Create User"}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setShowUserForm(false);
+            setEditingUser(null);
+          }}
+        >
+          Cancel
+        </button>
+      </form>
+    )}
+
+    <div className="users-list">
+      {users.map((user) => (
+        <div className="panel" key={user._id}>
+          <h3>{user.name}</h3>
+          <p>{user.email}</p>
+          <p>Role: {user.role}</p>
+
+          <button onClick={() => openEditUser(user)}>
+            Edit
+          </button>
+
+          <button
+            onClick={() => handleDeleteUser(user._id)}
+            disabled={user._id === authUser?._id || user._id === authUser?.id}
+          >
+            Delete
+          </button>
+        </div>
+      ))}
+
+      {!usersLoading && users.length === 0 && (
+        <p className="muted">No users found.</p>
+      )}
+    </div>
+  </section>
+)}
         <footer className="footer">
           AquaSmart - Smart Water Management System
         </footer>
@@ -1347,5 +1623,4 @@ function App() {
     </div>
   );
 }
-
 export default App;

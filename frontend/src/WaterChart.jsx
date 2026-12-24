@@ -10,22 +10,40 @@ import {
   ResponsiveContainer
 } from "recharts";
 
+const API_URL = "http://localhost:3000";
+
 function WaterChart() {
   const [measurements, setMeasurements] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const getMeasurements = async () => {
+      const token = localStorage.getItem("aquaToken");
+
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+
       try {
         const response = await fetch(
-          "http://localhost:3000/api/measurements"
+          `${API_URL}/api/measurements`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
         );
 
         if (!response.ok) {
-          throw new Error("Erreur API");
+          throw new Error("Erreur API : " + response.status);
         }
 
         const result = await response.json();
+
+        if (!Array.isArray(result)) {
+          throw new Error("Format des mesures invalide");
+        }
 
         const formattedData = result
           .slice()
