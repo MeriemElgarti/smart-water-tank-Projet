@@ -179,3 +179,5 @@ Domaine : Internet des Objets (IoT)
 ---
 
 💧 **Smart Water Tank Management – IoT Based Water Monitoring and Control System**
+## Démo vidéo
+[Voir / Télécharger la vidéo IoT (v1.0-demo)](https://github.com/MeriemElgarti/smart-water-tank-Projet/releases/tag/v1.0-demo)
